@@ -9,7 +9,7 @@ A solar forecasting tool for Chennai. It takes about 25 years of NASA satellite 
 
 ## Why I built this
 
-[I live in Chennai, where the sun is strong for most of the year until monsoon arrives and the sky shuts down for weeks. I wanted to know how much that actually changes what a rooftop solar system would produce. I built SolarCast to answer a homeowner's real question (is solar worth it here, and when does it pay off most?) and to take a project all the way from raw satellite data to a working dashboard.]
+I live in Chennai, where the sun is strong for most of the year until monsoon arrives and the sky shuts down for weeks. I wanted to know how much that actually changes what a rooftop solar system would produce. I built SolarCast to answer a homeowner's real question (is solar worth it here, and when does it pay off most?) and to take a project all the way from raw satellite data to a working dashboard.
 
 ## What it does
 
@@ -128,13 +128,13 @@ The surprise was Prophet. Its MAE (0.828) is slightly worse than just using the 
 
 The walk-forward numbers are a little worse than the holdout ones but give the same ranking, which makes me trust the ranking more than any single score.
 
-[Note: these scores are for next-day predictions that use real previous day's irradiance as an input. The 7-day and 12-month forecasts have to feed on their own predictions, so they will be less accurate than this table.]
+Note: these scores are for next-day predictions that use real previous day's irradiance as an input. The 7-day and 12-month forecasts have to feed on their own predictions, so they will be less accurate than this table.
 
 ## What I learned
 
-[1. Real data is messy, NASA's -999 flags had to be cleaned before anything worked, and the October to December monsoon was the hardest period for every model.
+1. Real data is messy, NASA's -999 flags had to be cleaned before anything worked, and the October to December monsoon was the hardest period for every model.
 2. Simple baselines are worth building first. Prophet barely beat a monthly average on MAE, while XGBoost with lag and rolling features clearly beat both.
-3. Connecting a Python model to a FastAPI backend and a React frontend taught me how much of a project is the plumbing between the model and  the user.]
+3. Connecting a Python model to a FastAPI backend and a React frontend taught me how much of a project is the plumbing between the model and  the user.
 
 ## What's next
 

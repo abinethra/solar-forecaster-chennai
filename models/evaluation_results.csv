@@ -1,0 +1,9 @@
+Model,Evaluation,MAE,RMSE,MAPE (%),R2
+seasonal_naive,Holdout (2023+),1.169,1.6433,32.92,-0.4863
+monthly_climatology,Holdout (2023+),0.803,1.0996,26.13,0.3344
+prophet,Holdout (2023+),0.828,1.0741,25.0,0.365
+xgboost,Holdout (2023+),0.6592,0.941,20.2,0.5126
+seasonal_naive,Walk-Forward (2020+),1.1405,1.5699,32.89,-0.305
+monthly_climatology,Walk-Forward (2020+),0.8207,1.1271,26.98,0.3273
+prophet,Walk-Forward (2020+),0.8376,1.109,26.23,0.3488
+xgboost,Walk-Forward (2020+),0.6833,0.9667,21.2,0.5051

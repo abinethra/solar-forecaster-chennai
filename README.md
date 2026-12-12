@@ -37,11 +37,23 @@ There are some things to keep in mind before trusting the numbers:
 - **The money numbers are rough.** Savings and payback use an assumed tariff and install cost. Your actual bill slabs and contractor quote will differ. The CO2 figure uses a single grid emission factor.
 
 ## Project structure
-
 ```
-[TODO: paste output of: tree -L 2 -I "node_modules|.venv|__pycache__"]
+solar-forecaster-chennai/
+├── src/              (Python modules)
+├── backend/
+├── data/
+└── frontend/
+    ├── public/
+    ├── src/          (components, data, types, App.tsx, index.css, main.tsx)
+    ├── .env.example
+    ├── .gitignore
+    ├── bun.lock
+    ├── index.html
+    ├── metadata.json
+    ├── package.json
+    ├── tsconfig.json
+    └── vite.config.ts
 ```
-
 ## Setup
 
 You'll need Python 3.10+ and Node (or Bun).

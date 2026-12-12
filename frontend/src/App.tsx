@@ -81,7 +81,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0B0603] text-[#FBEFD9] relative overflow-x-hidden">
-      {/* Hero rayed-sun background fading cleanly into #0B0603 by ~600px down */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[600px] overflow-hidden"
@@ -102,7 +101,6 @@ export default function App() {
       </div>
 
       <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12">
-        {/* 1. Header */}
         <header className="flex flex-wrap items-center justify-between gap-4 sm:gap-8 pb-6">
           <a
             href="#forecast"
@@ -139,7 +137,6 @@ export default function App() {
           </span>
         </header>
 
-        {/* 2. Hero text */}
         <section className="pt-4 pb-8 sm:pt-8 sm:pb-10">
           <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#FBEFD9] text-balance max-w-3xl leading-[1.12]">
             When does Chennai&apos;s sun pay off most?
@@ -149,7 +146,6 @@ export default function App() {
           </p>
         </section>
 
-        {/* Sample data banner shown when /forecast.json fetch fails */}
         {errorMessage && (
           <div
             role="status"
@@ -167,7 +163,6 @@ export default function App() {
           </div>
         )}
 
-        {/* 3 & 4. Main Layout: 300px Sidebar + Right Analytics Column */}
         <main
           id="forecast"
           className="flex flex-col lg:flex-row items-start gap-6"
@@ -199,7 +194,6 @@ export default function App() {
           </div>
         </main>
 
-        {/* 5. Footer */}
         <footer className="mt-10 pt-6 border-t border-[rgba(245,182,66,0.16)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#C9B38F]">
           <p>NASA POWER is satellite-derived at ~0.5 degree resolution.</p>
           <p className="tabular-nums">

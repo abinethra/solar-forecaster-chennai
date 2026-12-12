@@ -11,6 +11,8 @@ interface InsightsRowProps {
   monthly: MonthlyPoint[];
   models: ModelMetric[];
   activeModel: ForecastModelId;
+  evalSplit: 'holdout' | 'walk_forward';
+  onEvalSplitChange: (split: 'holdout' | 'walk_forward') => void;
 }
 
 const MODEL_LABELS: Record<string, string> = {
@@ -26,6 +28,8 @@ export function InsightsRow({
   monthly,
   models,
   activeModel,
+  evalSplit,
+  onEvalSplitChange,
 }: InsightsRowProps) {
   const topThree = bestMonths.slice(0, 3);
   const generationByMonth = new Map(monthly.map((m) => [m.month, m.generation_kwh]));
@@ -84,12 +88,47 @@ export function InsightsRow({
       </div>
 
       <div id="model-check" className="solar-card p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold text-[#FBEFD9]">
-          Model check
-        </h2>
-        <p className="text-xs text-[#C9B38F] mt-0.5">
-          Chronological holdout validation (2023+ daily GHI)
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-[#FBEFD9]">
+              Model check
+            </h2>
+            <p className="text-xs text-[#C9B38F] mt-0.5">
+              {evalSplit === 'holdout'
+                ? 'Holdout validation (2023+ daily GHI)'
+                : 'Walk-forward validation (2020+)'}
+            </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Evaluation split"
+            className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#0B0603]/70 border border-[rgba(245,182,66,0.2)]"
+          >
+            <button
+              type="button"
+              onClick={() => onEvalSplitChange('holdout')}
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                evalSplit === 'holdout'
+                  ? 'bg-[#F5B642] text-[#0B0603]'
+                  : 'text-[#C9B38F] hover:text-[#FBEFD9]'
+              }`}
+            >
+              Holdout
+            </button>
+            <button
+              type="button"
+              onClick={() => onEvalSplitChange('walk_forward')}
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                evalSplit === 'walk_forward'
+                  ? 'bg-[#F5B642] text-[#0B0603]'
+                  : 'text-[#C9B38F] hover:text-[#FBEFD9]'
+              }`}
+            >
+              Walk-forward
+            </button>
+          </div>
+        </div>
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left border-collapse">

@@ -2,7 +2,7 @@
 
 A solar forecasting tool for Chennai. It takes about 25 years of NASA satellite data, predicts how much sunlight the city will get over the next 7 days and the next 12 months, and turns that into something a homeowner can use: how many units a rooftop system would generate, which months are best, and roughly what it saves.
 
-![SolarCast dashboard]
+[SolarCast dashboard]
 <img width="1535" height="964" alt="image" src="https://github.com/user-attachments/assets/cbb0df28-ecbb-434a-885f-bec0aab80ee1" />
 <img width="1535" height="964" alt="image" src="https://github.com/user-attachments/assets/5084d1d8-0702-4054-8861-88db14d2ecce" />
 
@@ -64,7 +64,7 @@ solar-forecaster-chennai/
 You'll need Python 3.10+ and Node (or Bun).
 
 ```bash
-git clone https://github.com/<your-username>/solar-forecaster-chennai.git
+git clone https://github.com/abinethra/solar-forecaster-chennai.git
 cd solar-forecaster-chennai
 
 python -m venv .venv
@@ -89,7 +89,7 @@ npm install
 npm run dev                         # usually http://localhost:5173
 ```
 
-If the API can't be reached, the dashboard falls back to built-in sample data so the page isn't empty. Make sure you're looking at the real thing before you screenshot it.
+If the API can't be reached, the dashboard falls back to built-in sample data so the page isn't empty.
 
 ## Running each part
 
@@ -129,11 +129,13 @@ The surprise was Prophet. Its MAE (0.828) is slightly worse than just using the 
 
 The walk-forward numbers are a little worse than the holdout ones but give the same ranking, which makes me trust the ranking more than any single score.
 
-[TODO: say in one line whether these scores are for next-day predictions that use the real previous day as an input. If so, the 7-day and 12-month forecasts will be less accurate than this table, and the README should say so.]
+[Note: these scores are for next-day predictions that use real previous day's irradiance as an input. The 7-day and 12-month forecasts have to feed on their own predictions, so they will be less accurate than this table.]
 
 ## What I learned
 
-[TODO: write three short points yourself. Ideas: dealing with missing-data flags and monsoon noise, what happened when you compared simple baselines to Prophet and XGBoost, and what it was like connecting a Python model to a FastAPI backend and a React frontend.]
+[1. Real data is messy, NASA's -999 flags had to be cleaned before anything worked, and the October to December monsoon was the hardest period for every model.
+2. Simple baselines are worth building first. Prophet barely beat a monthly average on MAE, while XGBoost with lag and rolling features clearly beat both.
+3. Connecting a Python model to a FastAPI backend and a React frontend taught me how much of a project is the plumbing between the model and  the user.]
 
 ## What's next
 

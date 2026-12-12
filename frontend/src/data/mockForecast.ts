@@ -1,11 +1,8 @@
 import {
-  ForecastFetchResult,
   ForecastResponse,
   MonthlyPoint,
   SystemParams,
 } from '../types/forecast';
-
-const API_BASE_URL = 'http://localhost:8000';
 
 interface ChennaiMonthClimatology {
   month: string;
@@ -100,54 +97,4 @@ export function buildMockForecast(params: SystemParams): ForecastResponse {
       { name: 'seasonal_naive', mae: 0.89, rmse: 1.19, mape: 21.1, r2: -0.06 },
     ],
   };
-}
-
-export async function fetchForecastWithFallback(
-  params: SystemParams,
-  signal?: AbortSignal
-): Promise<ForecastFetchResult> {
-  const query = new URLSearchParams({
-    capacity_kw: String(params.capacity_kw),
-    efficiency: String(params.efficiency),
-    tilt: String(params.tilt),
-    losses: String(params.losses),
-    tariff: String(params.tariff),
-    model: params.model,
-  });
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/forecast?${query.toString()}`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`API returned status ${response.status}`);
-    }
-
-    const payload = (await response.json()) as ForecastResponse;
-    if (!payload?.kpis || !Array.isArray(payload.monthly)) {
-      throw new Error('Unexpected response payload from forecast API');
-    }
-
-    return {
-      data: payload,
-      source: 'live',
-      errorMessage: null,
-    };
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      throw error;
-    }
-
-    const reason =
-      error instanceof Error ? error.message : 'Unable to reach FastAPI backend';
-
-    return {
-      data: buildMockForecast(params),
-      source: 'mock',
-      errorMessage: `FastAPI backend unavailable (${reason}). Showing simulated Chennai baseline.`,
-    };
-  }
 }

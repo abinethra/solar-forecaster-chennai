@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { API_BASE_URL, fetchForecast, isValidSystemParams } from './api/forecast';
 import { GenerationBarChart } from './components/GenerationBarChart';
 import { InsightsRow } from './components/InsightsRow';
 import { IrradianceLineChart } from './components/IrradianceLineChart';
 import { KpiRow } from './components/KpiRow';
 import { DEFAULT_SYSTEM_PARAMS, SystemSidebar } from './components/SystemSidebar';
-import { buildMockForecast, fetchForecastWithFallback } from './data/mockForecast';
+import { buildMockForecast } from './data/mockForecast';
 import { ForecastResponse, SystemParams } from './types/forecast';
 
 const NAV_LINKS = [
@@ -13,6 +14,8 @@ const NAV_LINKS = [
   { label: 'Best Months', href: '#best-months' },
   { label: 'Model Check', href: '#model-check' },
 ];
+
+const DEBOUNCE_MS = 400;
 
 export default function App() {
   const [params, setParams] = useState<SystemParams>(DEFAULT_SYSTEM_PARAMS);
@@ -23,15 +26,21 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const abortRef = useRef<AbortController | null>(null);
+  const debounceTimerRef = useRef<number | null>(null);
+  const hasMountedRef = useRef<boolean>(false);
 
   const loadForecast = useCallback(async (nextParams: SystemParams) => {
+    if (!isValidSystemParams(nextParams)) {
+      return;
+    }
+
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
     setIsLoading(true);
     try {
-      const result = await fetchForecastWithFallback(nextParams, controller.signal);
+      const result = await fetchForecast(nextParams, controller.signal);
       setForecast(result.data);
       setSource(result.source);
       setErrorMessage(result.errorMessage);
@@ -41,7 +50,7 @@ export default function App() {
       }
       setForecast(buildMockForecast(nextParams));
       setSource('mock');
-      setErrorMessage('Unexpected error loading forecast. Displaying Chennai baseline.');
+      setErrorMessage('Unexpected error loading forecast. Displaying Chennai fallback.');
     } finally {
       if (!controller.signal.aborted) {
         setIsLoading(false);
@@ -50,16 +59,51 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    void loadForecast(DEFAULT_SYSTEM_PARAMS);
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      void loadForecast(params);
+      return;
+    }
+
+    if (!isValidSystemParams(params)) {
+      return;
+    }
+
+    debounceTimerRef.current = window.setTimeout(() => {
+      void loadForecast(params);
+    }, DEBOUNCE_MS);
+
+    return () => {
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+    };
+  }, [params, loadForecast]);
+
+  useEffect(() => {
     return () => abortRef.current?.abort();
-  }, [loadForecast]);
+  }, []);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
     void loadForecast(params);
   };
 
   const handleReset = () => {
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
     setParams(DEFAULT_SYSTEM_PARAMS);
     void loadForecast(DEFAULT_SYSTEM_PARAMS);
   };
@@ -188,7 +232,7 @@ export default function App() {
         <footer className="mt-10 pt-6 border-t border-[rgba(245,182,66,0.16)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#C9B38F]">
           <p>NASA POWER is satellite-derived at ~0.5 degree resolution.</p>
           <p>
-            Source: {source === 'live' ? 'Live FastAPI backend (localhost:8000)' : 'Offline Chennai simulation'}
+            Source: {source === 'live' ? `Live FastAPI backend (${API_BASE_URL})` : 'Offline Chennai simulation'}
           </p>
         </footer>
       </div>

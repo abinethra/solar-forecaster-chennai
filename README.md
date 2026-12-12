@@ -2,7 +2,10 @@
 
 A solar forecasting tool for Chennai. It takes about 25 years of NASA satellite data, predicts how much sunlight the city will get over the next 7 days and the next 12 months, and turns that into something a homeowner can use: how many units a rooftop system would generate, which months are best, and roughly what it saves.
 
-![SolarCast dashboard](assets/screenshot.png)
+![SolarCast dashboard]
+<img width="1535" height="964" alt="image" src="https://github.com/user-attachments/assets/cbb0df28-ecbb-434a-885f-bec0aab80ee1" />
+<img width="1535" height="964" alt="image" src="https://github.com/user-attachments/assets/5084d1d8-0702-4054-8861-88db14d2ecce" />
+
 *The dashboard: 12-month forecast with the October to December monsoon dip, plus the rooftop system inputs.*
 
 ## Why I built this

@@ -1,0 +1,6 @@
+{
+  "name": "SolarCast Chennai",
+  "description": "Chennai solar irradiance and rooftop PV energy forecaster powered by NASA POWER.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

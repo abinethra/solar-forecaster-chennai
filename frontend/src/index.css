@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0b0603;
+    color: #fbefd9;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #0b0603;
+    color: #fbefd9;
+    margin: 0;
+  }
+}
+
+.solar-card {
+  background-color: rgba(22, 13, 6, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 182, 66, 0.25);
+  border-radius: 16px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

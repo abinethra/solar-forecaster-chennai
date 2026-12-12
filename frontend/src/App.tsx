@@ -1,12 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { API_BASE_URL, fetchForecast, isValidSystemParams } from './api/forecast';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  computeDashboardForecast,
+  fetchStaticForecast,
+} from './api/forecast';
 import { GenerationBarChart } from './components/GenerationBarChart';
 import { InsightsRow } from './components/InsightsRow';
 import { IrradianceLineChart } from './components/IrradianceLineChart';
 import { KpiRow } from './components/KpiRow';
 import { DEFAULT_SYSTEM_PARAMS, SystemSidebar } from './components/SystemSidebar';
-import { buildMockForecast } from './data/mockForecast';
-import { ForecastResponse, SystemParams } from './types/forecast';
+import { buildMockStaticForecast } from './data/mockForecast';
+import { StaticForecastPayload, SystemParams } from './types/forecast';
 
 const NAV_LINKS = [
   { label: 'Forecast', href: '#forecast' },
@@ -15,42 +18,37 @@ const NAV_LINKS = [
   { label: 'Model Check', href: '#model-check' },
 ];
 
-const DEBOUNCE_MS = 400;
-
 export default function App() {
   const [params, setParams] = useState<SystemParams>(DEFAULT_SYSTEM_PARAMS);
-  const [forecast, setForecast] = useState<ForecastResponse>(() =>
-    buildMockForecast(DEFAULT_SYSTEM_PARAMS)
+  const [evalSplit, setEvalSplit] = useState<'holdout' | 'walk_forward'>('holdout');
+  const [staticPayload, setStaticPayload] = useState<StaticForecastPayload>(() =>
+    buildMockStaticForecast()
   );
-  const [source, setSource] = useState<'live' | 'mock'>('mock');
+  const [source, setSource] = useState<'static' | 'sample'>('sample');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const abortRef = useRef<AbortController | null>(null);
-  const debounceTimerRef = useRef<number | null>(null);
-  const hasMountedRef = useRef<boolean>(false);
 
-  const loadForecast = useCallback(async (nextParams: SystemParams) => {
-    if (!isValidSystemParams(nextParams)) {
-      return;
-    }
-
+  const loadStaticForecast = useCallback(async () => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
     setIsLoading(true);
     try {
-      const result = await fetchForecast(nextParams, controller.signal);
-      setForecast(result.data);
+      const result = await fetchStaticForecast(controller.signal);
+      setStaticPayload(result.payload);
       setSource(result.source);
       setErrorMessage(result.errorMessage);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         return;
       }
-      setForecast(buildMockForecast(nextParams));
-      setSource('mock');
-      setErrorMessage('Unexpected error loading forecast. Displaying Chennai fallback.');
+      setStaticPayload(buildMockStaticForecast());
+      setSource('sample');
+      setErrorMessage(
+        'Showing sample data — unable to fetch /forecast.json.'
+      );
     } finally {
       if (!controller.signal.aborted) {
         setIsLoading(false);
@@ -59,53 +57,24 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (debounceTimerRef.current !== null) {
-      window.clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = null;
-    }
-
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
-      void loadForecast(params);
-      return;
-    }
-
-    if (!isValidSystemParams(params)) {
-      return;
-    }
-
-    debounceTimerRef.current = window.setTimeout(() => {
-      void loadForecast(params);
-    }, DEBOUNCE_MS);
-
-    return () => {
-      if (debounceTimerRef.current !== null) {
-        window.clearTimeout(debounceTimerRef.current);
-        debounceTimerRef.current = null;
-      }
-    };
-  }, [params, loadForecast]);
-
-  useEffect(() => {
+    void loadStaticForecast();
     return () => abortRef.current?.abort();
-  }, []);
+  }, [loadStaticForecast]);
+
+  const forecast = useMemo(
+    () => computeDashboardForecast(staticPayload, params, evalSplit),
+    [staticPayload, params, evalSplit]
+  );
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (debounceTimerRef.current !== null) {
-      window.clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = null;
+    if (source === 'sample') {
+      void loadStaticForecast();
     }
-    void loadForecast(params);
   };
 
   const handleReset = () => {
-    if (debounceTimerRef.current !== null) {
-      window.clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = null;
-    }
     setParams(DEFAULT_SYSTEM_PARAMS);
-    void loadForecast(DEFAULT_SYSTEM_PARAMS);
   };
 
   const peakMonthNames = forecast.best_months.slice(0, 3).map((m) => m.month);
@@ -180,7 +149,7 @@ export default function App() {
           </p>
         </section>
 
-        {/* Status / error feedback when live FastAPI server is offline */}
+        {/* Sample data banner shown when /forecast.json fetch fails */}
         {errorMessage && (
           <div
             role="status"
@@ -189,11 +158,11 @@ export default function App() {
             <span>{errorMessage}</span>
             <button
               type="button"
-              onClick={() => void loadForecast(params)}
+              onClick={() => void loadStaticForecast()}
               disabled={isLoading}
               className="px-3 py-1.5 rounded-lg bg-[rgba(245,182,66,0.14)] hover:bg-[rgba(245,182,66,0.24)] border border-[rgba(245,182,66,0.35)] text-[#FFD27A] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
-              {isLoading ? 'Connecting...' : 'Retry API'}
+              {isLoading ? 'Loading...' : 'Retry'}
             </button>
           </div>
         )}
@@ -224,6 +193,8 @@ export default function App() {
               monthly={forecast.monthly}
               models={forecast.models}
               activeModel={params.model}
+              evalSplit={evalSplit}
+              onEvalSplitChange={setEvalSplit}
             />
           </div>
         </main>
@@ -231,8 +202,10 @@ export default function App() {
         {/* 5. Footer */}
         <footer className="mt-10 pt-6 border-t border-[rgba(245,182,66,0.16)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#C9B38F]">
           <p>NASA POWER is satellite-derived at ~0.5 degree resolution.</p>
-          <p>
-            Source: {source === 'live' ? `Live FastAPI backend (${API_BASE_URL})` : 'Offline Chennai simulation'}
+          <p className="tabular-nums">
+            {source === 'static'
+              ? `Static forecast snapshot (${staticPayload.generated_at})`
+              : `Sample fallback data (${staticPayload.generated_at})`}
           </p>
         </footer>
       </div>

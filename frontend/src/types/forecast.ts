@@ -41,6 +41,38 @@ export interface ModelMetric {
   r2: number;
 }
 
+export interface StaticMonthlyForecast {
+  month: string;
+  irradiance: number;
+  lower: number;
+  upper: number;
+  is_monsoon: boolean;
+  days?: number;
+  temp_c?: number;
+}
+
+export interface Next7DaysPoint {
+  date: string;
+  xgboost_ghi: number;
+  prophet_ghi: number;
+  prophet_lower_90: number;
+  prophet_upper_90: number;
+}
+
+export interface StaticForecastPayload {
+  generated_at: string;
+  monthly: StaticMonthlyForecast[];
+  forecasts?: {
+    xgboost: StaticMonthlyForecast[];
+    prophet: StaticMonthlyForecast[];
+  };
+  next_7_days: Next7DaysPoint[];
+  models: {
+    holdout: ModelMetric[];
+    walk_forward: ModelMetric[];
+  };
+}
+
 export interface ForecastResponse {
   kpis: ForecastKpis;
   monthly: MonthlyPoint[];
@@ -49,8 +81,8 @@ export interface ForecastResponse {
   models: ModelMetric[];
 }
 
-export interface ForecastFetchResult {
-  data: ForecastResponse;
-  source: 'live' | 'mock';
+export interface StaticFetchResult {
+  payload: StaticForecastPayload;
+  source: 'static' | 'sample';
   errorMessage: string | null;
 }

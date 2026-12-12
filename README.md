@@ -37,6 +37,7 @@ There are some things to keep in mind before trusting the numbers:
 - **The money numbers are rough.** Savings and payback use an assumed tariff and install cost. Your actual bill slabs and contractor quote will differ. The CO2 figure uses a single grid emission factor.
 
 ## Project structure
+
 ```
 solar-forecaster-chennai/
 ├── src/              (Python modules)
@@ -54,6 +55,7 @@ solar-forecaster-chennai/
     ├── tsconfig.json
     └── vite.config.ts
 ```
+
 ## Setup
 
 You'll need Python 3.10+ and Node (or Bun).
@@ -98,20 +100,33 @@ If the API can't be reached, the dashboard falls back to built-in sample data so
 
 ## Results
 
-Test set: 2023 onwards. Irradiance in kWh/m2/day.
+I evaluated every model two ways: a holdout on 2023 onwards (trained on everything before), and a walk-forward check from 2020 onwards, where the model is retrained as the test window moves forward. Irradiance is in kWh/m2/day and MAPE is in percent.
 
-```
-[TODO: paste the table printed by python -m src.evaluate, then format it as a markdown table below]
-```
+**Holdout (2023+)**
 
-| Model | MAE | RMSE | MAPE | R2 |
+| Model | MAE | RMSE | MAPE (%) | R2 |
 |---|---|---|---|---|
-| Seasonal naive | | | | |
-| Monthly climatology | | | | |
-| Prophet | | | | |
-| XGBoost | | | | |
+| Seasonal naive | 1.1690 | 1.6433 | 32.92 | -0.4863 |
+| Monthly climatology | 0.8030 | 1.0996 | 26.13 | 0.3344 |
+| Prophet | 0.8280 | 1.0741 | 25.00 | 0.3650 |
+| **XGBoost** | **0.6592** | **0.9410** | **20.20** | **0.5126** |
 
-[TODO: two or three honest sentences. Which model won, by how much, and does the gap actually matter? Did anything look odd, like a baseline that was hard to beat, or errors that spike in the monsoon months?]
+**Walk-forward (2020+)**
+
+| Model | MAE | RMSE | MAPE (%) | R2 |
+|---|---|---|---|---|
+| Seasonal naive | 1.1405 | 1.5699 | 32.89 | -0.3050 |
+| Monthly climatology | 0.8207 | 1.1271 | 26.98 | 0.3273 |
+| Prophet | 0.8376 | 1.1090 | 26.23 | 0.3488 |
+| **XGBoost** | **0.6833** | **0.9667** | **21.20** | **0.5051** |
+
+XGBoost won on every metric in both tests. On the holdout its MAE is about 18% lower than the monthly average baseline (0.659 vs 0.803), and an R2 of 0.51 means it explains roughly half of the day-to-day variation. That's a real improvement, but I wasn't expecting anything close to a perfect score: daily sunshine depends on clouds, and clouds are hard to see coming.
+
+The surprise was Prophet. Its MAE (0.828) is slightly worse than just using the monthly average, and it only edges ahead on RMSE and R2. I'd assumed it would win comfortably. The seasonal naive baseline is the worst by a distance, with a negative R2, which means it does worse than always guessing the overall average. Copying last year's same day mostly copies last year's weather.
+
+The walk-forward numbers are a little worse than the holdout ones but give the same ranking, which makes me trust the ranking more than any single score.
+
+[TODO: say in one line whether these scores are for next-day predictions that use the real previous day as an input. If so, the 7-day and 12-month forecasts will be less accurate than this table, and the README should say so.]
 
 ## What I learned
 
